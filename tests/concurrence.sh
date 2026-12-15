@@ -11,13 +11,14 @@
 # CONCURRENCE_MANCHES manches (10 par défaut), en vidant la table avant chacune.
 # Après la dernière manche, la table contient les <capacité> inscrits.
 #
-# Compatible bash 3.2 (macOS) et Ubuntu. Demande curl 7.66 ou plus (--parallel).
+# Compatible bash 3.2 (macOS) et Ubuntu. Demande curl 7.71 ou plus (--parallel-immediate, --retry-all-errors).
 set -u
 
 site="${1:?Usage : bash tests/concurrence.sh http://localhost:8080 3 [commande de vidage]}"
 capacite="${2:?Indiquez la capacité attendue}"
 vidage="${3:-}"
 envois="${CONCURRENCE_ENVOIS:-10}"
+delai="${CONCURRENCE_DELAI:-60}"
 if [ -n "$vidage" ]; then
   manches="${CONCURRENCE_MANCHES:-10}"
 else
@@ -33,13 +34,15 @@ curl --retry 10 --retry-delay 2 --retry-all-errors --max-time 10 -fsS -o /dev/nu
   || { echo "ÉCHEC : $site/inscription ne répond pas." >&2; exit 1; }
 
 # Une seule commande curl envoie toutes les requêtes en même temps, chacune sur sa
-# propre connexion (--parallel-immediate). Jeton fixe + en-tête Origin : c'est la
-# protection CSRF sans état de Symfony.
+# propre connexion (--parallel-immediate). `next` remet à zéro les options propres à
+# chaque requête : url, max-time, en-tête et données sont donc répétés dans chaque bloc.
+# Jeton fixe + en-tête Origin : c'est la protection CSRF sans état de Symfony.
 config="$dossier/curl.conf"
 : > "$config"
 for i in $(seq 1 "$envois"); do
   {
     echo "url = \"$site/inscription\""
+    echo "max-time = $delai"
     echo 'output = "/dev/null"'
     echo "write-out = \"$i %{http_code}\\n\""
     echo "header = \"Origin: $site\""
@@ -58,7 +61,7 @@ for manche in $(seq 1 "$manches"); do
     bash -c "$vidage" > /dev/null || { echo "ÉCHEC : la commande de vidage a échoué." >&2; exit 1; }
   fi
 
-  curl --silent --show-error --max-time 60 --parallel --parallel-immediate --parallel-max "$envois" \
+  curl --silent --show-error --parallel --parallel-immediate --parallel-max "$envois" \
     --config "$config" > "$dossier/codes" 2> "$dossier/erreurs"
 
   acceptes=0
