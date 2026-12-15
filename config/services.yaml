@@ -25,11 +25,3 @@ services:
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
-
-when@test:
-    services:
-        # Le conteneur de test ne rend accessibles que les services déjà utilisés
-        # par un autre service ; EventInfo est lu directement par son test.
-        App\Event\EventInfo:
-            autowire: true
-            public: true
