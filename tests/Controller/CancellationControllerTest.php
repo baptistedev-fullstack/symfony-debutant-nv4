@@ -121,6 +121,9 @@ final class CancellationControllerTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSelectorTextContains('body', self::NO_MATCH);
+        $this->assertSelectorCount(1, '[role="alert"]');
+        $this->assertSame(1, substr_count((string) $this->client->getResponse()->getContent(), self::NO_MATCH));
+        $this->assertSame(1, substr_count((string) $this->client->getResponse()->getContent(), 'id="cancellation_data_error1"'));
         $this->assertSame(1, $this->manager->getRepository(Registration::class)->count([]));
     }
 

@@ -164,6 +164,8 @@ final class RegistrationControllerTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSelectorTextContains('body', 'Le formulaire a expiré, réessayez.');
+        $this->assertSelectorCount(1, '[role="alert"]');
+        $this->assertSame(1, substr_count((string) $this->client->getResponse()->getContent(), 'Le formulaire a expiré, réessayez.'));
         $this->assertSame(0, $this->manager->getRepository(Registration::class)->count([]));
     }
 
