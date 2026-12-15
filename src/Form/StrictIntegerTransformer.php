@@ -6,7 +6,7 @@ use Symfony\Component\Form\DataTransformerInterface;
 use Symfony\Component\Form\Exception\TransformationFailedException;
 
 /**
- * Posé sur un IntegerType : celui-ci tronque « 1,5 » ou « 1.5 » en 1.
+ * Posé sur un IntegerType : celui-ci refuse « 1.5 » mais tronque « 1,5 » en 1.
  * Ce transformateur s'exécute d'abord et ne laisse passer que des chiffres.
  *
  * @implements DataTransformerInterface<mixed, mixed>

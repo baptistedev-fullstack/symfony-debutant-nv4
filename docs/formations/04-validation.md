@@ -102,7 +102,7 @@ class RegistrationData
 
 `testDatabaseIsNotQueriedWhenTheInputIsInvalid()` envoie une adresse déjà inscrite avec un nom vide, et n'attend qu'une erreur : celle du nom.
 
-**La limite à connaître.** La séquence ne tient compte que des contraintes de l'objet. Une erreur de **conversion** appartient au formulaire, pas à `RegistrationData`. Si l'on envoie `companions=abc` avec une adresse déjà inscrite, la valeur `abc` n'est jamais écrite dans l'objet, qui garde son `0` de départ. L'objet est donc correct, le groupe `Database` est évalué, et la page affiche les deux erreurs : celle de l'adresse et celle du nombre. Rien de faux n'est enregistré, mais la base a été interrogée.
+**La limite à connaître.** La séquence ne tient compte que des contraintes de l'objet. Une erreur de **conversion** appartient au formulaire, pas à `RegistrationData`. Si l'on envoie `companions=abc` avec une adresse déjà inscrite, la valeur `abc` n'est jamais écrite dans l'objet, qui garde son `0` de départ. L'objet est donc correct, le groupe `Database` est évalué, et la page affiche les deux erreurs : celle de l'adresse et celle du nombre. Un jeton CSRF refusé a le même effet, pour la même raison. Rien de faux n'est enregistré, mais la base a été interrogée.
 
 ### `UniqueEntity` sur une classe qui n'est pas une entité
 
@@ -172,6 +172,6 @@ Liste chaque contrainte avec son groupe. `UniqueEntity` et `SeatsAvailable` y fi
 
 - `Sequentially` : un message à la fois pour un champ.
 - `When` : une règle qui dépend d'un autre champ. Dans un attribut, la fonction s'écrit `static function`.
-- `GroupSequence` : les règles qui coûtent cher après les autres. Une erreur de conversion n'arrête pas cette séquence.
+- `GroupSequence` : les règles qui coûtent cher après les autres. Une erreur de conversion ou de jeton CSRF n'arrête pas cette séquence.
 - Une contrainte sur mesure, c'est deux classes : l'attribut et son validateur, qui est un service.
 - Les attributs HTML aident la personne ; seul le serveur protège les données.

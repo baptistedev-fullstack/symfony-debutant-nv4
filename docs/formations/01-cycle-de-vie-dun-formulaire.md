@@ -113,7 +113,7 @@ Le 422 n'est écrit nulle part dans ce projet. C'est `render()` qui le pose, qua
 
 ### La saisie n'est pas perdue
 
-Après un 422, les champs gardent ce que la personne a tapé, sans une ligne de code dans le template. L'objet `$form` passé à `render()` se souvient des valeurs envoyées et les réécrit dans le HTML, échappées. `testFieldsKeepTheirValuesAfterAnError()` vérifie que le nom et le commentaire sont toujours là quand l'email est refusé.
+Après un 422, les champs gardent la saisie, sans une ligne de code dans le template. L'objet `$form` passé à `render()` se souvient des valeurs envoyées et les réécrit dans le HTML, échappées. Une valeur correcte peut revenir sous une forme un peu différente : les espaces du bord ont disparu, et le téléphone `06.12.34.56.78` devient `06 12 34 56 78`. [La fiche 5](05-transformateurs-et-types-sur-mesure.md#phonetransformer) explique pourquoi. `testFieldsKeepTheirValuesAfterAnError()` vérifie que le nom et le commentaire sont toujours là quand l'email est refusé.
 
 ### Les erreurs du formulaire entier
 
@@ -121,7 +121,7 @@ Quelques erreurs ne concernent aucun champ. Le formulaire les porte lui-même, e
 
 | Option | Situation | Message |
 |---|---|---|
-| `csrf_message` | Le jeton ou l'origine de la requête est faux | `Le formulaire a expiré, réessayez.` |
+| `csrf_message` | La valeur du jeton ou l'origine de la requête est refusée | `Le formulaire a expiré, réessayez.` |
 | `extra_fields_message` | La requête contient un champ inconnu | `Le formulaire est invalide.` |
 | `invalid_message` | Le formulaire entier ne peut pas être converti | `Le formulaire est invalide.` |
 | `post_max_size_message` | La requête dépasse la taille acceptée par PHP | `Le formulaire envoyé est trop volumineux.` |

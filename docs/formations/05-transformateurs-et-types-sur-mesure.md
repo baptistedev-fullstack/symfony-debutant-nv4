@@ -53,7 +53,12 @@ Deux sortes de transformateurs relient ces formes. Un _model transformer_ passe 
 
 **L'exception ne s'affiche pas.** Form l'attrape et marque le champ en erreur, avec le texte de l'option `invalid_message`. Le message de l'exception est destiné aux développeurs.
 
-`transform()` fait le chemin inverse. Elle sert quand un objet déjà rempli est affiché dans un formulaire. Après une saisie refusée, en revanche, le champ montre exactement ce que la personne a tapé.
+`transform()` fait le chemin inverse. Elle sert quand un objet déjà rempli est affiché dans un formulaire, mais aussi **à chaque envoi** : une fois la saisie convertie, Form recalcule la forme affichée à partir de la valeur obtenue. Si la page revient avec une erreur, ce que montre le champ dépend donc de sa propre conversion :
+
+| Téléphone envoyé | Autre erreur | Le champ réaffiche | Pourquoi |
+|---|---|---|---|
+| `06.12.34.56.78` | Nom vide | `06 12 34 56 78` | La conversion a réussi : `transform()` a réécrit le numéro |
+| `06.12` | Aucune | `06.12` | La conversion a échoué : Form garde le texte reçu |
 
 [PhoneTransformerTest](../../tests/Form/PhoneTransformerTest.php) est un test unitaire : il écrit `new PhoneTransformer()` et appelle les deux méthodes, sans Symfony ni base.
 

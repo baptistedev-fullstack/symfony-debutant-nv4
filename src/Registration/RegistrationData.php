@@ -8,8 +8,9 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Les contraintes du groupe « Database » ne sont évaluées que si la saisie
- * est correcte : la base n'est pas interrogée pour rien.
+ * Les contraintes du groupe « Database » ne sont évaluées que si toutes les
+ * autres contraintes de cette classe passent. Une erreur de conversion ou de
+ * jeton CSRF appartient au formulaire : elle n'empêche pas leur évaluation.
  */
 #[Assert\GroupSequence(['RegistrationData', 'Database'])]
 #[UniqueEntity(fields: ['email'], entityClass: Registration::class, message: 'Cette adresse est déjà inscrite.', groups: ['Database'])]

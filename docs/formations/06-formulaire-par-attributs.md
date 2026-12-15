@@ -111,21 +111,23 @@ La seconde valeur, raccourcie ici, change à chaque affichage. Ce qui a été ob
 | Identifiant du jeton | `submit` | `cancellation_data`, le nom du formulaire |
 | Valeur dans la page | `csrf-token`, la même pour tous | Longue et aléatoire |
 | Où est la référence | Nulle part : jeton **sans état** | Dans la **session**, sous la clé `_csrf/cancellation_data` |
-| Cookie à l'affichage | Aucun | `PHPSESSID` |
-| Ce qui est vérifié | L'origine de la requête (`Origin`, `Sec-Fetch-Site` ou `Referer`) | La valeur du jeton, comparée à celle de la session |
-| Envoi sans cookie | Accepté, si l'origine est bonne | Refusé : `Le formulaire a expiré, réessayez.` |
+| Cookie posé à la première visite | Aucun | `PHPSESSID` |
+| Ce qui est vérifié | La forme du jeton, puis l'origine de la requête (`Origin`, `Sec-Fetch-Site` ou `Referer`) | La valeur du jeton, comparée à celle de la session |
+| Envoi sans cookie | Accepté, si la forme et l'origine sont bonnes | Refusé : `Le formulaire a expiré, réessayez.` |
+
+La **forme** du jeton sans état : il doit valoir `csrf-token`, ou compter au moins 24 caractères. Une valeur plus courte, comme `court`, est refusée même si l'origine est bonne. Ce premier contrôle ne prouve rien à lui seul, puisque `csrf-token` est public : c'est l'origine qui protège. Les deux refus donnent le même message, celui de l'option `csrf_message` vue dans [la fiche 1](01-cycle-de-vie-dun-formulaire.md#les-erreurs-du-formulaire-entier).
 
 **D'où vient la différence ?** [config/packages/form.yaml](../../config/packages/form.yaml) contient `token_id: submit`. Symfony donne ce réglage aux classes de formulaire **de l'application**, celles qui implémentent `FormTypeInterface`, comme `RegistrationType`. `CancellationData` n'implémente pas cette interface : c'est une classe ordinaire avec un attribut. Elle ne reçoit pas le réglage, et son jeton prend le nom du formulaire. Or `cancellation_data` ne figure pas dans `stateless_token_ids` : Symfony utilise alors le jeton classique, gardé en session.
 
 Les deux protections sont valables. La différence a des effets concrets :
 
-- Ouvrir `/annulation` démarre une session et pose un cookie. `/inscription` n'en pose pas.
+- Ouvrir `/annulation` pour la première fois démarre une session et pose un cookie. `/inscription` n'en pose pas.
 - Si la session expire entre l'affichage et l'envoi, l'annulation est refusée et il faut recommencer.
 - Pour écrire à la main une requête vers `/annulation`, il faut d'abord charger la page et garder son cookie. Le script [tests/concurrence.sh](../../tests/concurrence.sh) peut s'en passer, parce qu'il ne vise que `/inscription`.
 
 Pour aligner les deux, il suffirait d'ajouter `'csrf_token_id' => 'submit'` aux options de `#[AsFormType]`. Ce projet garde le comportement par défaut, pour qu'on puisse observer les deux.
 
-Ouvrez les outils de développement de votre navigateur, onglet réseau, et chargez les deux pages : l'en-tête `Set-Cookie` n'apparaît que sur la seconde.
+Pour le voir, ouvrez une **fenêtre de navigation privée**, ou supprimez d'abord les cookies du site. Dans les outils de développement, onglet réseau, chargez `/inscription`, puis `/annulation` : l'en-tête `Set-Cookie` n'apparaît que sur la seconde. Rechargez `/annulation` : il n'y est plus. Le navigateur a renvoyé le cookie, la session est la même, et Symfony n'a rien de nouveau à poser.
 
 ### Quand choisir l'un ou l'autre
 
@@ -137,7 +139,7 @@ Ouvrez les outils de développement de votre navigateur, onglet réseau, et char
 | Un service nécessaire pour construire le formulaire | Une classe `...Type`, qui le reçoit par son constructeur |
 | Une classe de données sans aucun lien avec Symfony Form | Une classe `...Type` |
 
-Le formulaire d'inscription illustre la limite. `RegistrationType` ajoute un transformateur au champ `companions` par une instruction de `buildForm()` : un attribut ne contient que des valeurs, pas des instructions. Il faudrait d'abord créer un type sur mesure, comme `PhoneType`.
+Le formulaire d'inscription illustre la limite. `RegistrationType` ajoute un transformateur au champ `companions` en appelant `addViewTransformer()` dans `buildForm()`. `#[FormField]` ne reçoit qu'un type, des options et un nom : il n'offre aucun endroit où faire cet appel. Il faudrait d'abord créer un type sur mesure, comme `PhoneType`, et le donner à `#[FormField]`.
 
 ## Commandes officielles utilisées
 
