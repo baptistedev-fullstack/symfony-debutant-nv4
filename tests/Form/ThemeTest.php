@@ -40,7 +40,7 @@ final class ThemeTest extends WebTestCase
         $ids = explode(' ', (string) $input->attr('aria-describedby'));
         $this->assertCount(2, $ids);
         $texts = array_map(static fn (string $id): string => $crawler->filter('#'.$id)->text(), $ids);
-        $this->assertStringContainsString('Uniquement pour le tarif étudiant.', implode('|', $texts));
+        $this->assertStringContainsString('Uniquement pour le tarif étudiant :', implode('|', $texts));
         $this->assertStringContainsString('Le numéro contient 8 à 12 lettres majuscules ou chiffres.', implode('|', $texts));
     }
 

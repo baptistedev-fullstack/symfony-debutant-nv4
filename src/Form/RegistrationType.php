@@ -48,7 +48,7 @@ class RegistrationType extends AbstractType
             ])
             ->add('studentCard', null, [
                 'label' => 'Numéro de carte étudiante',
-                'help' => 'Uniquement pour le tarif étudiant.',
+                'help' => 'Uniquement pour le tarif étudiant : 8 à 12 lettres majuscules ou chiffres.',
                 'invalid_message' => self::INVALID,
             ])
             ->add('companions', null, [
@@ -63,6 +63,7 @@ class RegistrationType extends AbstractType
             ])
             ->add('acceptTerms', null, [
                 'label' => 'J\'accepte les conditions',
+                'help' => 'Vous acceptez que ces informations servent à gérer votre inscription. Ce projet est un exercice : aucune donnée n\'est utilisée.',
                 'invalid_message' => self::INVALID,
             ])
         ;

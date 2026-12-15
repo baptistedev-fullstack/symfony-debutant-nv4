@@ -75,6 +75,52 @@ final class RegistrationControllerTest extends WebTestCase
         $this->assertSelectorExists('a[href="/inscription"]');
     }
 
+    public function testHomeShowsEventAndClosingDatesInParisTime(): void
+    {
+        $this->client->request('GET', '/');
+
+        $this->assertSelectorTextContains('body', 'Le 14/06/2030 à 18:30.');
+        $this->assertSelectorTextContains('body', 'Inscriptions ouvertes jusqu\'au 13/06/2030 à 23:59.');
+    }
+
+    public function testHomeHidesTheClosingDateWhenFullOrClosed(): void
+    {
+        $this->takeSeats(50);
+        $this->client->request('GET', '/');
+        $this->assertSelectorTextNotContains('body', 'Inscriptions ouvertes jusqu\'au');
+
+        static::mockTime('2030-06-14');
+        $this->client->request('GET', '/');
+        $this->assertSelectorTextNotContains('body', 'Inscriptions ouvertes jusqu\'au');
+    }
+
+    public function testFormHelpTellsTheCardFormatAndWhatTermsMean(): void
+    {
+        $this->client->request('GET', '/inscription');
+
+        $this->assertSelectorTextContains('body', 'Uniquement pour le tarif étudiant : 8 à 12 lettres majuscules ou chiffres.');
+        $this->assertSelectorTextContains('body', 'Vous acceptez que ces informations servent à gérer votre inscription. Ce projet est un exercice : aucune donnée n\'est utilisée.');
+    }
+
+    public function testConfirmationPageShowsReservedSeatsAndNoPrivateData(): void
+    {
+        $this->submit(['ticket' => 'student', 'studentCard' => 'ABCD1234', 'companions' => '2', 'comment' => 'allergie secrète']);
+        $this->assertResponseStatusCodeSame(303);
+        $crawler = $this->client->followRedirect();
+
+        $this->assertSame('3', trim($crawler->filterXPath('//dt[normalize-space()="Places réservées"]/following-sibling::dd[1]')->text()));
+        $this->assertSelectorTextNotContains('body', 'allergie secrète');
+        $this->assertSelectorTextNotContains('body', 'ABCD1234');
+    }
+
+    public function testRegistrationIsStampedWithTheCurrentTime(): void
+    {
+        static::mockTime('2030-06-01 10:20:30');
+        $this->submit([]);
+
+        $this->assertSame('2030-06-01 10:20:30', $this->onlyRegistration()->getCreatedAt()->format('Y-m-d H:i:s'));
+    }
+
     public function testHomeCountsCompanionsAndSaysWhenFull(): void
     {
         $this->takeSeats(49);
