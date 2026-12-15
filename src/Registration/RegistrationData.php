@@ -25,9 +25,12 @@ class RegistrationData
         set(?string $value) => null === $value ? null : mb_trim($value);
     }
 
-    #[Assert\NotBlank(message: 'Indiquez votre adresse email.')]
-    #[Assert\Email(message: 'Cette adresse email n\'est pas valide.')]
-    #[Assert\Length(max: 180, maxMessage: 'Cette adresse email n\'est pas valide.')]
+    // Sequentially : une adresse invalide et trop longue ne donne qu'un message.
+    #[Assert\Sequentially([
+        new Assert\NotBlank(message: 'Indiquez votre adresse email.'),
+        new Assert\Email(message: 'Cette adresse email n\'est pas valide.'),
+        new Assert\Length(max: 180, maxMessage: 'Cette adresse email n\'est pas valide.'),
+    ])]
     public ?string $email = null {
         set(?string $value) => null === $value ? null : mb_strtolower(mb_trim($value));
     }

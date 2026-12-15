@@ -31,7 +31,9 @@ final class PhoneTransformer implements DataTransformerInterface
         }
 
         // Espaces (dont insécables), points et tirets sont des séparateurs.
-        $digits = preg_replace('/[\s.\-]/u', '', $value);
+        // Le modificateur /u rend null sur de l'UTF-8 invalide.
+        $digits = preg_replace('/[\s.\-]/u', '', $value)
+            ?? throw new TransformationFailedException('Numéro de téléphone invalide.');
         if (str_starts_with($digits, '+33')) {
             $digits = '0'.substr($digits, 3);
         }

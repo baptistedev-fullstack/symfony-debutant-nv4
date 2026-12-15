@@ -28,6 +28,7 @@ class PhoneTransformerTest extends TestCase
     {
         yield 'lettres' => ['abc'];
         yield 'trop court' => ['06 12'];
+        yield 'UTF-8 invalide' => ["06 12 34 56 7\xE9"];
         yield 'autre pays' => ['+44 20 7946 0958'];
     }
 

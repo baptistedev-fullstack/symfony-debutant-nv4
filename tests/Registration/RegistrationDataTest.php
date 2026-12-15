@@ -95,6 +95,13 @@ class RegistrationDataTest extends KernelTestCase
         $this->assertSame(['Cette adresse est déjà inscrite.'], $this->messagesAt($violations, 'email'));
     }
 
+    public function testTooLongEmailWithoutAtSignIsReportedOnce(): void
+    {
+        $violations = $this->validator->validate($this->data(['email' => str_repeat('a', 190)]));
+
+        $this->assertSame(['Cette adresse email n\'est pas valide.'], $this->messagesAt($violations, 'email'));
+    }
+
     public function testNonBreakingSpacesAreRemovedFromTheEdges(): void
     {
         $data = $this->data(['fullName' => "\u{00A0}Léa Martin\u{00A0}", 'email' => "\u{00A0}Lea@Exemple.FR\u{00A0}"]);

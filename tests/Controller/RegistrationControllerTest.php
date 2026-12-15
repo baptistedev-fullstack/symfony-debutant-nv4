@@ -46,6 +46,21 @@ final class RegistrationControllerTest extends WebTestCase
         yield 'accompagnants négatifs' => [['companions' => '-1'], 'Choisissez un nombre entre 0 et 3.', false];
         yield 'accompagnants vides' => [['companions' => ''], 'Choisissez un nombre entre 0 et 3.', false];
         yield 'trop d\'accompagnants' => [['companions' => '4'], 'Choisissez un nombre entre 0 et 3.', false];
+        foreach (['1,5', '2,9', '3,7', '0,5', '1.5', '0.5', ' 1x', '1e1'] as $decimal) {
+            yield 'accompagnants décimaux '.$decimal => [['companions' => $decimal], 'Choisissez un nombre entre 0 et 3.', true];
+        }
+        $unsafe = 'Ce champ contient des caractères non autorisés.';
+        yield 'nom avec octet nul' => [['fullName' => "Lé\0a"], $unsafe, true];
+        yield 'nom avec saut de ligne' => [['fullName' => "Léa\nMartin"], $unsafe, true];
+        yield 'nom en UTF-8 invalide' => [['fullName' => "L\xE9a"], $unsafe, true];
+        yield 'email en UTF-8 invalide' => [['email' => "l\xE9a@ex.fr"], $unsafe, true];
+        yield 'email avec octet nul' => [['email' => "lea\0@ex.fr"], $unsafe, true];
+        yield 'téléphone en UTF-8 invalide' => [['phone' => "06 12 34 56 7\xE9"], 'Ce numéro de téléphone n\'est pas valide.', true];
+        yield 'téléphone avec octet nul' => [['phone' => "06 12\0 34 56 78"], 'Ce numéro de téléphone n\'est pas valide.', true];
+        yield 'carte étudiante avec octet nul' => [['ticket' => 'student', 'studentCard' => "ABCD\01234"], $unsafe, true];
+        yield 'commentaire avec octet nul' => [['comment' => "a\0b"], $unsafe, true];
+        yield 'commentaire en UTF-8 invalide' => [['comment' => "a\xE9b"], $unsafe, true];
+        yield 'commentaire avec caractère de contrôle' => [['comment' => "a\x07b"], $unsafe, true];
         yield 'commentaire trop long' => [['comment' => str_repeat('a', 501)], 'Le commentaire ne doit pas dépasser 500 caractères.', false];
         yield 'conditions refusées' => [['acceptTerms' => ''], 'Vous devez accepter les conditions.', true];
     }
@@ -109,6 +124,28 @@ final class RegistrationControllerTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(422);
         $this->assertSelectorTextContains('body', $message);
+        $this->assertSame(0, $this->manager->getRepository(Registration::class)->count([]));
+    }
+
+    public function testCommentKeepsLineBreaksAndTabs(): void
+    {
+        $this->submit(['comment' => "ligne 1\r\nligne 2\tfin"]);
+
+        $this->assertResponseStatusCodeSame(303);
+        // Symfony ramène les fins de ligne à \n.
+        $this->assertSame("ligne 1\nligne 2\tfin", $this->onlyRegistration()->getComment());
+    }
+
+    public function testOversizedPostIsRefusedInFrench(): void
+    {
+        $crawler = $this->client->request('GET', '/inscription');
+        $sent = $crawler->selectButton('M\'inscrire')->form()->getPhpValues();
+
+        $this->client->request('POST', '/inscription', $sent, [], ['CONTENT_LENGTH' => 999999999]);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSelectorTextContains('body', 'Le formulaire envoyé est trop volumineux.');
+        $this->assertSelectorTextNotContains('body', 'uploaded');
         $this->assertSame(0, $this->manager->getRepository(Registration::class)->count([]));
     }
 
