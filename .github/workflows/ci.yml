@@ -91,12 +91,18 @@ jobs:
         run: APP_EVENT_CAPACITY=3 docker compose up -d --wait app
 
       - name: Tester les inscriptions simultanées
-        run: bash tests/concurrence.sh http://localhost:8080 3
+        run: |
+          bash tests/concurrence.sh http://localhost:8080 3 \
+            "docker compose exec -T database psql -U app -d app -c 'TRUNCATE registration'"
 
       - name: Compter les inscrits dans PostgreSQL
         run: |
           count=$(docker compose exec -T database psql -U app -d app -tA -c 'SELECT count(*) FROM registration')
           test "$count" = "3"
+
+      - name: Afficher les journaux en cas d'échec
+        if: failure()
+        run: docker compose logs --no-color
 
       - name: Arrêter les conteneurs
         if: always()
