@@ -14,4 +14,6 @@
         <p>{{ remaining }} {{ remaining == 1 ? 'place restante' : 'places restantes' }}.</p>
         <p><a href="{{ path('app_registration_new') }}">S'inscrire</a></p>
     {% endif %}
+
+    <p><a href="{{ path('app_cancellation_new') }}">Annuler mon inscription</a></p>
 {% endblock %}

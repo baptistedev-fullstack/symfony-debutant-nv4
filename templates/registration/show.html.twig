@@ -15,5 +15,6 @@
         <dd>{{ registration.reference }}</dd>
     </dl>
 
+    <p><a href="{{ path('app_cancellation_new', {reference: registration.reference}) }}">Annuler mon inscription</a></p>
     <p><a href="{{ path('app_home') }}">Retour à l'accueil</a></p>
 {% endblock %}
