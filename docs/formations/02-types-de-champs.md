@@ -57,6 +57,8 @@ Huit champs, sans type ni option. Ce code marche déjà, parce que Symfony devin
 ])
 ```
 
+Deux champs ont une aide qui compte : la carte étudiante dit d'avance le format attendu, et la case des conditions précise ce qui est accepté (le projet est un exercice, aucune donnée n'est utilisée).
+
 Les trois arguments de `add()` sont le nom de la propriété, le type, et les options. `null` à la place du type veut dire « devine ».
 
 | Option | Effet |
@@ -169,7 +171,7 @@ Les attributs **ARIA** décrivent une page aux lecteurs d'écran. Voici le champ
     </ul>
     <input type="text" id="registration_studentCard" name="registration[studentCard]"
            aria-describedby="registration_studentCard_help registration_studentCard_error1" aria-invalid="true" />
-    <div id="registration_studentCard_help" class="help-text">Uniquement pour le tarif étudiant.</div>
+    <div id="registration_studentCard_help" class="help-text">Uniquement pour le tarif étudiant : 8 à 12 lettres majuscules ou chiffres.</div>
 </div>
 ```
 

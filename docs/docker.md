@@ -162,13 +162,13 @@ Deux différences avec `.env` :
 
 La syntaxe `${POSTGRES_USER:-app}` veut dire « la variable `POSTGRES_USER` de votre shell si elle existe, sinon `app` ». Ce sont les mêmes valeurs par défaut que dans le service `database` : si vous en changez une avant `docker compose up`, les deux services restent d'accord. La [fiche sur la connexion](https://github.com/baptistedev-fullstack/symfony-debutant-nv3/blob/main/docs/formations/02-connexion-et-postgresql.md) du niveau précédent découpe cette URL morceau par morceau.
 
-La seconde variable, `APP_EVENT_CAPACITY`, est **la nouveauté de ce niveau** : le nombre de places de la soirée. Elle suit la même syntaxe : 50, sauf si votre shell en donne une autre. Pour lancer le site avec 3 places :
+La seconde variable, `APP_EVENT_CAPACITY`, est **la nouveauté de ce niveau** : le nombre de places de la soirée. Elle suit la même syntaxe : Compose prend la valeur de votre shell, sinon celle du fichier [.env](../.env) (50), et n'utilise le `50` écrit dans `compose.yaml` que si elle manque aux deux endroits. Pour lancer le site avec 3 places :
 
 ```bash
 APP_EVENT_CAPACITY=3 docker compose up -d --wait app
 ```
 
-Compose voit que la configuration a changé et recrée le conteneur `app`. La base n'est pas touchée : les inscriptions restent. Relancer la commande sans la variable remet 50 places. Le [test de concurrence](formations/07-concurrence-et-donnees-personnelles.md#prouver-que-le-verrou-sert) s'en sert pour remplir la soirée avec peu de requêtes.
+Compose voit que la configuration a changé et recrée le conteneur `app`. La base n'est pas touchée : les inscriptions restent. Relancer la commande sans la variable remet la valeur de `.env`, 50. Compose copie cette valeur **à la création** du conteneur : si vous modifiez `APP_EVENT_CAPACITY` dans `.env`, `app` garde l'ancienne valeur jusqu'à `docker compose up -d --wait app`. Le [test de concurrence](formations/07-concurrence-et-donnees-personnelles.md#prouver-que-le-verrou-sert) s'en sert pour remplir la soirée avec peu de requêtes.
 
 **Les deux variables et les tests.** Les tests lancés dans le conteneur doivent ignorer ces deux valeurs : écrire dans SQLite, et compter sur 50 places. Une vraie variable d'environnement est pourtant difficile à remplacer. [phpunit.dist.xml](../phpunit.dist.xml) force donc chacune d'elles à deux endroits, avec `<server>` et `<env ... force="true">`. Avant ce réglage pour `APP_EVENT_CAPACITY`, lancer les tests dans un conteneur à 3 places donnait 6 échecs. Le niveau précédent raconte [le piège de `$_ENV` et de `$_SERVER`](https://github.com/baptistedev-fullstack/symfony-debutant-nv3/blob/main/docs/formations/07-tests-avec-base-de-donnees.md#le-piège--_env-passe-avant-_server) en détail.
 

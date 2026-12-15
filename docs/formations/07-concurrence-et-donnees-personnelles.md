@@ -135,6 +135,22 @@ Seule la base voit **toutes** les écritures, d'où qu'elles viennent. Si les de
 
 Le nombre de places, lui, n'a **pas** de protection équivalente dans la base : aucune contrainte de table n'additionne les lignes. Il dépend entièrement du verrou. C'est pourquoi c'est lui que teste `concurrence.sh`.
 
+### Le double clic sur le bouton d'inscription
+
+Le verrou ordonne les envois, il ne les reconnaît pas. Un double clic envoie deux requêtes identiques :
+
+1. La première prend le verrou, inscrit la personne et répond `303` vers la page de confirmation.
+2. La seconde attend le verrou, puis lit que l'adresse est déjà inscrite et répond `422` avec `Cette adresse est déjà inscrite.`
+
+Le navigateur affiche en général la **dernière** réponse reçue. La personne est inscrite, mais elle lit une erreur et ne voit jamais sa référence : elle ne pourra donc pas annuler. L'annulation a le même défaut atténué : un `303`, puis un `422` avec `Aucune inscription ne correspond à ces informations.`
+
+Une session ne règle rien ici : le second envoi part avant que le navigateur ait reçu la réponse au premier, donc avant que la session sache quoi que ce soit. Il existe deux solutions :
+
+- **Désactiver le bouton après le premier clic**, en JavaScript. C'est simple, mais cela ne protège que ceux qui exécutent le script.
+- **Un identifiant d'envoi unique**, placé dans le formulaire et enregistré avec l'inscription sous un index unique. Le second envoi est alors reconnu comme une répétition, et peut recevoir la même redirection que le premier. C'est la solution complète, avec une colonne et une migration de plus.
+
+Ce projet ne fait ni l'une ni l'autre : le JavaScript est hors sujet à ce niveau, et la seconde solution alourdit la table pour un cas rare. Le défaut est écrit dans les [limites connues](../../README.md#limites-connues) pour qu'il soit connu plutôt que découvert.
+
 ### Une référence impossible à deviner
 
 La page de confirmation a pour adresse `/inscription/{reference}`, par exemple `/inscription/f0b90f29-0bb1-4b8b-9d86-31865890630a`. Pourquoi pas `/inscription/12` ?
@@ -143,7 +159,7 @@ Avec un numéro, il suffirait d'essayer 11, 13, 14 pour lire le nom de tous les 
 
 La route n'accepte que cette forme, avec `Requirement::UUID_V4`. `/inscription/1` et `/inscription/abc` donnent une 404, tout comme une référence bien formée mais inconnue.
 
-Cette adresse fonctionne donc comme une clé : **qui a le lien voit la page**. Elle peut rester dans un historique ou être transférée. La page ne montre pour cette raison que le nom, le tarif, le nombre de places et la référence. Ni l'email, ni le téléphone, ni le commentaire. `testValidRegistrationIsSaved()` vérifie que l'email et le téléphone n'y figurent pas. Et la référence seule ne permet pas d'annuler : il faut aussi l'adresse email.
+Cette adresse fonctionne donc comme une clé : **qui a le lien voit la page**. Elle peut rester dans un historique ou être transférée. La page ne montre pour cette raison que le nom, le tarif, le nombre de places et la référence. Ni l'email, ni le téléphone, ni le commentaire, ni la carte étudiante. `testValidRegistrationIsSaved()` vérifie que l'email et le téléphone n'y figurent pas, et `testConfirmationPageShowsReservedSeatsAndNoPrivateData()` que le commentaire et le numéro de carte étudiante n'y figurent pas non plus. Et la référence seule ne permet pas d'annuler : il faut aussi l'adresse email.
 
 ### Des messages qui ne révèlent rien
 
@@ -190,3 +206,4 @@ Montre l'exigence posée sur `reference`.
 - La base est le dernier rempart pour l'unicité, mais pas pour le nombre de places.
 - Une adresse impossible à deviner est une clé : la page derrière doit en montrer le moins possible.
 - Chaque message d'erreur apprend quelque chose à un inconnu. Demandez-vous quoi.
+- Un verrou ordonne les envois, il ne détecte pas un envoi répété : un double clic peut inscrire sans montrer la référence.

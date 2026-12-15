@@ -47,12 +47,12 @@ L'image Docker de ce dépôt sert uniquement au développement local : elle ne d
 
 | URL | Méthode | Résultat |
 |---|---|---|
-| `/` | `GET` | L'événement, sa date et les places restantes |
+| `/` | `GET` | L'événement, sa date, les places restantes et la date de clôture |
 | `/inscription` | `GET`, `POST` | Le formulaire d'inscription, puis l'enregistrement |
 | `/inscription/{reference}` | `GET` | La confirmation, avec la référence de l'inscription |
 | `/annulation` | `GET`, `POST` | Le formulaire d'annulation, puis la suppression |
 
-L'événement s'appelle `Soirée Symfony`. Il a lieu le 14 juin 2030 à 18 h 30, et les inscriptions ferment le 13 juin 2030 à 23 h 59. Ces valeurs sont dans [config/services.yaml](config/services.yaml). Le nombre de places, 50, est la variable `APP_EVENT_CAPACITY` de [.env](.env).
+L'événement s'appelle `Soirée Symfony`. Il a lieu le 14 juin 2030 à 18 h 30, et les inscriptions ferment le 13 juin 2030 à 23 h 59. Ces valeurs sont dans [config/services.yaml](config/services.yaml). Le nombre de places, 50, est la variable `APP_EVENT_CAPACITY` de [.env](.env). Avec Docker, Compose copie cette valeur quand il crée le conteneur `app` : après l'avoir changée, lancez `docker compose up -d --wait app` pour que le site la lise.
 
 Les règles de saisie de l'inscription :
 
@@ -81,6 +81,7 @@ Elles sont assumées à ce niveau :
 - L'adresse email n'est pas vérifiée : on peut inscrire celle d'une autre personne.
 - `Cette adresse est déjà inscrite.` révèle qu'une adresse est inscrite. Voir [la fiche 7](docs/formations/07-concurrence-et-donnees-personnelles.md).
 - Le verrou qui protège la dernière place ne vaut que pour un seul serveur. Voir [la même fiche](docs/formations/07-concurrence-et-donnees-personnelles.md).
+- Un double clic sur « M'inscrire » envoie deux fois le formulaire : le premier envoi inscrit, le second reçoit `Cette adresse est déjà inscrite.`, et le navigateur affiche souvent ce dernier message. La personne est inscrite mais ne voit pas sa référence. Le verrou ne change rien à cela, et l'annulation a le même défaut. Voir [la même fiche](docs/formations/07-concurrence-et-donnees-personnelles.md#le-double-clic-sur-le-bouton-dinscription).
 - Rien ne limite le nombre d'envois par visiteur. La limitation de débit arrive en Junior++Nv2.
 - Les tests tournent sur SQLite, pas sur PostgreSQL : la migration et les envois simultanés sont vérifiés par la CI seulement.
 
