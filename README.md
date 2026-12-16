@@ -99,7 +99,7 @@ Elles sont assumées à ce niveau :
 ## Navigation dans le parcours
 
 - Niveau précédent : [symfony-debutant-nv3](https://github.com/baptistedev-fullstack/symfony-debutant-nv3).
-- Niveau suivant : [symfony-debutant-nv5](https://github.com/baptistedev-fullstack/symfony-debutant-nv5) (à venir).
+- Niveau suivant : [symfony-debutant-nv5](https://github.com/baptistedev-fullstack/symfony-debutant-nv5).
 
 ## Licence
 
