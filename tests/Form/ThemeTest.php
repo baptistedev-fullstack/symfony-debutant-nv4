@@ -57,6 +57,19 @@ final class ThemeTest extends WebTestCase
         $this->assertSelectorExists('.field');
     }
 
+    public function testFormPagesLoadTheSingleSubmitScript(): void
+    {
+        $client = static::createClient();
+        $this->resetDatabase();
+
+        foreach (['/inscription', '/annulation'] as $url) {
+            $script = $client->request('GET', $url)->filter('script[src="/js/single-submit.js"]');
+            $this->assertCount(1, $script, $url);
+            $this->assertNotNull($script->attr('defer'), $url);
+        }
+        $this->assertFileExists(static::getContainer()->getParameter('kernel.project_dir').'/public/js/single-submit.js');
+    }
+
     public function testValidFieldIsNotMarkedInvalid(): void
     {
         $crawler = $this->submitRegistration(['registration[fullName]' => '']);

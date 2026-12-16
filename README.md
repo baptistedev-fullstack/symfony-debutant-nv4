@@ -81,7 +81,7 @@ Elles sont assumées à ce niveau :
 - L'adresse email n'est pas vérifiée : on peut inscrire celle d'une autre personne.
 - `Cette adresse est déjà inscrite.` révèle qu'une adresse est inscrite. Voir [la fiche 7](docs/formations/07-concurrence-et-donnees-personnelles.md).
 - Le verrou qui protège la dernière place ne vaut que pour un seul serveur. Voir [la même fiche](docs/formations/07-concurrence-et-donnees-personnelles.md).
-- Un double clic sur « M'inscrire » envoie deux fois le formulaire : le premier envoi inscrit, le second reçoit `Cette adresse est déjà inscrite.`, et le navigateur affiche souvent ce dernier message. La personne est inscrite mais ne voit pas sa référence. Le verrou ne change rien à cela, et l'annulation a le même défaut. Voir [la même fiche](docs/formations/07-concurrence-et-donnees-personnelles.md#le-double-clic-sur-le-bouton-dinscription).
+- Le double clic sur « M'inscrire » est bloqué par un script. Sans JavaScript, deux envois peuvent partir : la personne est inscrite, mais peut lire `Cette adresse est déjà inscrite.` sans voir sa référence. Voir [la même fiche](docs/formations/07-concurrence-et-donnees-personnelles.md#le-double-clic-sur-le-bouton-dinscription).
 - Rien ne limite le nombre d'envois par visiteur. La limitation de débit arrive en Junior++Nv2.
 - Les tests tournent sur SQLite, pas sur PostgreSQL : la migration et les envois simultanés sont vérifiés par la CI seulement.
 

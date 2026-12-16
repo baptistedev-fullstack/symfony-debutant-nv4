@@ -40,7 +40,7 @@ Les paquets Symfony n'ont pas tous le même numéro de correctif, par exemple `s
 | `doctrine/doctrine-bundle` | 3.4.2 | L'intégration de Doctrine dans Symfony : connexion, configuration, commandes `doctrine:*` |
 | `doctrine/doctrine-migrations-bundle` | 4.0.1 | Les migrations et les commandes `doctrine:migrations:*` |
 | `doctrine/orm` | 3.8.0 | L'ORM : entités, `EntityManager`, dépôts, QueryBuilder |
-| `symfony/asset` | v8.2.0 | La fonction `asset()`, qui donne l'URL de la feuille de style |
+| `symfony/asset` | v8.2.0 | La fonction `asset()`, qui donne l'URL de la feuille de style et du script |
 | `symfony/clock` | v8.2.0 | L'horloge injectée, que les tests peuvent arrêter à une date choisie |
 | `symfony/console` | v8.2.1 | Les commandes `bin/console` |
 | `symfony/dotenv` | v8.2.1 | La lecture des fichiers `.env` |
