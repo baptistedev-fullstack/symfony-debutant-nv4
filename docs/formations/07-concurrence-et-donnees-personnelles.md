@@ -144,12 +144,33 @@ Le verrou ordonne les envois, il ne les reconnaît pas. Un double clic envoie de
 
 Le navigateur affiche en général la **dernière** réponse reçue. La personne est inscrite, mais elle lit une erreur et ne voit jamais sa référence : elle ne pourra donc pas annuler. L'annulation a le même défaut atténué : un `303`, puis un `422` avec `Aucune inscription ne correspond à ces informations.`
 
-Une session ne règle rien ici : le second envoi part avant que le navigateur ait reçu la réponse au premier, donc avant que la session sache quoi que ce soit. Il existe deux solutions :
+Une session ne règle rien ici : le second envoi part avant que le navigateur ait reçu la réponse au premier, donc avant que la session sache quoi que ce soit. C'est dans le navigateur qu'il faut agir, avec [public/js/single-submit.js](../../public/js/single-submit.js) :
 
-- **Désactiver le bouton après le premier clic**, en JavaScript. C'est simple, mais cela ne protège que ceux qui exécutent le script.
-- **Un identifiant d'envoi unique**, placé dans le formulaire et enregistré avec l'inscription sous un index unique. Le second envoi est alors reconnu comme une répétition, et peut recevoir la même redirection que le premier. C'est la solution complète, avec une colonne et une migration de plus.
+```js
+document.addEventListener('submit', (event) => {
+    const form = event.target;
 
-Ce projet ne fait ni l'une ni l'autre : le JavaScript est hors sujet à ce niveau, et la seconde solution alourdit la table pour un cas rare. Le défaut est écrit dans les [limites connues](../../README.md#limites-connues) pour qu'il soit connu plutôt que découvert.
+    if (form.dataset.submitted) {
+        event.preventDefault();
+
+        return;
+    }
+
+    form.dataset.submitted = 'true';
+    // aria-disabled plutôt que disabled : le bouton garde le focus du clavier.
+    event.submitter?.setAttribute('aria-disabled', 'true');
+});
+```
+
+- L'événement `submit` se produit pour un clic comme pour la touche Entrée. L'écouter sur `document` couvre tous les formulaires du site, donc aussi l'annulation.
+- Le premier envoi pose une marque sur le formulaire, `data-submitted`. Le suivant la trouve, et `preventDefault()` l'arrête avant qu'une requête parte.
+- `aria-disabled` annonce le bouton comme indisponible aux lecteurs d'écran, et [app.css](../../public/css/app.css) le grise.
+
+La fin du fichier retire la marque à l'événement `pageshow`. Avec le bouton « Précédent », le navigateur peut rendre la page telle qu'elle était, marque comprise : le formulaire resterait bloqué.
+
+[base.html.twig](../../templates/base.html.twig) charge le script sur toutes les pages. `defer` le fait exécuter une fois la page lue, sans retarder son affichage.
+
+**Le script rend service, il ne protège pas les données.** Un visiteur sans JavaScript peut encore envoyer deux fois. Ses données restent justes, grâce au verrou et à l'index unique, mais il peut lire l'erreur. Pour couvrir ce cas, il faudrait un **identifiant d'envoi unique**, placé dans le formulaire et enregistré avec l'inscription sous un index unique : le serveur reconnaîtrait la répétition et renverrait la même redirection. Cela demande une colonne et une migration de plus. Le cas figure dans les [limites connues](../../README.md#limites-connues).
 
 ### Une référence impossible à deviner
 
@@ -206,4 +227,4 @@ Montre l'exigence posée sur `reference`.
 - La base est le dernier rempart pour l'unicité, mais pas pour le nombre de places.
 - Une adresse impossible à deviner est une clé : la page derrière doit en montrer le moins possible.
 - Chaque message d'erreur apprend quelque chose à un inconnu. Demandez-vous quoi.
-- Un verrou ordonne les envois, il ne détecte pas un envoi répété : un double clic peut inscrire sans montrer la référence.
+- Un verrou ordonne les envois, il ne détecte pas un envoi répété : c'est le script de la page qui arrête le double clic.

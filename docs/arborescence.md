@@ -101,6 +101,7 @@ Pour les fichiers communs à tous les projets, voir [la fiche du premier niveau]
 |---|---|---|
 | [index.php](../public/index.php) | Le contrôleur frontal, voir [la fiche HTTP](https://github.com/baptistedev-fullstack/symfony-debutant-nv1/blob/main/docs/formations/01-http-et-requete.md) | Recette |
 | [css/app.css](../public/css/app.css) | La feuille de style du site | Écrit |
+| [js/single-submit.js](../public/js/single-submit.js) | Bloque le second envoi d'un formulaire, voir [la fiche 7](formations/07-concurrence-et-donnees-personnelles.md#le-double-clic-sur-le-bouton-dinscription) | Écrit |
 
 ## `src/`
 
