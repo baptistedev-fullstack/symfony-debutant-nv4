@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription confirmée{% endblock %}
+
+{% block body %}
+    <h1>Inscription confirmée</h1>
+    <p>Merci {{ registration.fullName }}, votre inscription est enregistrée.</p>
+
+    <dl>
+        <dt>Tarif</dt>
+        <dd>{{ registration.ticket.label }}</dd>
+        <dt>Places réservées</dt>
+        <dd>{{ 1 + registration.companions }}</dd>
+        <dt>Référence</dt>
+        <dd>{{ registration.reference }}</dd>
+    </dl>
+
+    <p><a href="{{ path('app_cancellation_new', {reference: registration.reference}) }}">Annuler mon inscription</a></p>
+    <p><a href="{{ path('app_home') }}">Retour à l'accueil</a></p>
+{% endblock %}

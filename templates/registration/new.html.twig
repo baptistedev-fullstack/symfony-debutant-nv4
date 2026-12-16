@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription - {{ event.name }}{% endblock %}
+
+{% block body %}
+    <h1>Inscription à {{ event.name }}</h1>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit">M'inscrire</button>
+    {{ form_end(form) }}
+{% endblock %}

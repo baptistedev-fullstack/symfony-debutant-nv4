@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Annuler mon inscription{% endblock %}
+
+{% block body %}
+    <h1>Annuler mon inscription</h1>
+    <p>Indiquez la référence de votre inscription et l'adresse email utilisée.</p>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit">Annuler mon inscription</button>
+    {{ form_end(form) }}
+
+    <p><a href="{{ path('app_home') }}">Retour à l'accueil</a></p>
+{% endblock %}

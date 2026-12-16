@@ -1,0 +1,20 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ event.name }}{% endblock %}
+
+{% block body %}
+    <h1>{{ event.name }}</h1>
+    <p>Le {{ event.startsAt|date('d/m/Y \\à H:i', 'Europe/Paris') }}.</p>
+
+    {% if closed %}
+        <p>Les inscriptions sont closes.</p>
+    {% elseif remaining == 0 %}
+        <p>L'événement est complet.</p>
+    {% else %}
+        <p>{{ remaining }} {{ remaining == 1 ? 'place restante' : 'places restantes' }}.</p>
+        <p>Inscriptions ouvertes jusqu'au {{ event.closesAt|date('d/m/Y \\à H:i', 'Europe/Paris') }}.</p>
+        <p><a href="{{ path('app_registration_new') }}">S'inscrire</a></p>
+    {% endif %}
+
+    <p><a href="{{ path('app_cancellation_new') }}">Annuler mon inscription</a></p>
+{% endblock %}
