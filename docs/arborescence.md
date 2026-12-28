@@ -145,6 +145,7 @@ Pour les fichiers communs à tous les projets, voir [la fiche du premier niveau]
 | Fichier | Rôle | Origine |
 |---|---|---|
 | [bootstrap.php](../tests/bootstrap.php) | Le démarrage des tests et la lecture des `.env` | Recette |
+| [TrustedHostsTest.php](../tests/TrustedHostsTest.php) | Un hôte inconnu est refusé, les deux noms locaux sont acceptés | Écrit |
 | [ResetDatabaseTrait.php](../tests/ResetDatabaseTrait.php) | La remise à zéro du schéma avant chaque test | Repris de Debutant-Nv3 |
 | [concurrence.sh](../tests/concurrence.sh) | Les inscriptions simultanées, contre un vrai serveur. PHPUnit ne le lance pas | Écrit |
 | [Config/DatabaseConfigTest.php](../tests/Config/DatabaseConfigTest.php) | Le garde-fou : SQLite en test, `serverVersion` égal à l'image | Repris de Debutant-Nv3 |
